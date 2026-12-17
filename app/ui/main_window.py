@@ -1,4 +1,5 @@
-from PySide6.QtWidgets import QMainWindow, QStatusBar, QTabWidget, QWidget, QVBoxLayout, QLabel
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtWidgets import QMainWindow, QTabWidget, QWidget, QVBoxLayout, QLabel
 
 from .. import marca
 from ..version import VERSION
@@ -47,13 +48,31 @@ class MainWindow(QMainWindow):
 
         self.setCentralWidget(contenedor)
 
-        # Marca de autoría, abajo a la derecha.
-        marca_autor = QLabel("Desarrollado por Sebastián Leys · © 2026")
-        marca_autor.setStyleSheet("color: #8a8a8a; font-size: 11px; padding: 0 10px;")
-        barra = QStatusBar()
-        barra.setSizeGripEnabled(False)
-        barra.addPermanentWidget(marca_autor)
-        self.setStatusBar(barra)
+        # Marca de autoría flotante, abajo a la derecha (siempre visible, sobre todo el contenido).
+        self._marca_autor = QLabel("Desarrollado por Sebastián Leys · © 2026", contenedor)
+        self._marca_autor.setObjectName("marcaAutor")
+        self._marca_autor.setStyleSheet(
+            "QLabel#marcaAutor { color: #6b7280; font-size: 11px; background: transparent; padding: 2px 8px; }")
+        self._marca_autor.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self._contenedor = contenedor
+        contenedor.installEventFilter(self)
+        self._ubicar_marca()
+
+    def _ubicar_marca(self):
+        m = self._marca_autor
+        m.adjustSize()
+        c = self._contenedor
+        m.move(max(0, c.width() - m.width() - 8), max(0, c.height() - m.height() - 6))
+        m.raise_()
+
+    def eventFilter(self, obj, event):
+        if obj is getattr(self, "_contenedor", None) and event.type() == QEvent.Resize:
+            self._ubicar_marca()
+        return super().eventFilter(obj, event)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._ubicar_marca()
 
     def _crear_cabecera(self) -> QWidget:
         cabecera = QWidget()

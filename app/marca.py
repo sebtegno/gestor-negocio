@@ -7,6 +7,10 @@ Los colores son una aproximación (azul industrial sobre fondo claro) y
 conviene reemplazarlos por los códigos exactos de la marca.
 """
 
+import json
+
+from .rutas import carpeta_datos
+
 NOMBRE_EMPRESA = "BOMBAS LEYS"
 SUBTITULO = "Gestión de stock, cotizaciones y facturación"
 
@@ -25,3 +29,46 @@ COLOR_PELIGRO = "#B3261E"
 COLOR_OK = "#2E7D32"
 
 FUENTE = '"Segoe UI", "Helvetica Neue", Arial, sans-serif'
+
+# --- Datos para la cotización tipo "proforma en dólares" (solo se usan en ese modelo) ---
+COLOR_SECUNDARIO = "#2E7D32"   # acento secundario en los PDF
+DIRECCION = ""
+TELEFONO = ""
+FIRMA_NOMBRE = ""
+FIRMA_CARGO = ""
+MODELO_COTIZACION = "estandar"  # "estandar" | "proforma_usd"
+CONDICIONES = {                 # texto de las condiciones al pie de la proforma
+    "plazo_entrega": "Inmediato",
+    "lugar_entrega": "Envío por transporte",
+    "forma_pago": "Efectivo / Transferencia",
+}
+
+
+def _cargar_empresa_json() -> None:
+    """
+    Si junto al programa hay un `empresa.json`, sus valores reemplazan a los de arriba.
+    Así cada copia del programa (cada empresa) tiene su nombre, colores y datos
+    sin tocar el código. Las claves son los nombres de arriba en minúsculas.
+    """
+    try:
+        ruta = carpeta_datos() / "empresa.json"
+        if not ruta.exists():
+            return
+        datos = json.loads(ruta.read_text(encoding="utf-8-sig"))
+    except Exception:
+        return
+    permitidas = {
+        "NOMBRE_EMPRESA", "SUBTITULO", "COLOR_OSCURO", "COLOR_ACENTO", "COLOR_ACENTO_HOVER",
+        "COLOR_ACENTO_SUAVE", "COLOR_SECUNDARIO", "DIRECCION", "TELEFONO", "FIRMA_NOMBRE",
+        "FIRMA_CARGO", "MODELO_COTIZACION", "CONDICIONES",
+    }
+    for clave, valor in datos.items():
+        nombre = str(clave).upper()
+        if nombre in permitidas:
+            if nombre == "CONDICIONES" and isinstance(valor, dict):
+                globals()["CONDICIONES"] = {**CONDICIONES, **valor}
+            else:
+                globals()[nombre] = valor
+
+
+_cargar_empresa_json()

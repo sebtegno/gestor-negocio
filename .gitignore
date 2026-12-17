@@ -15,3 +15,7 @@ venv_build/
 build/
 dist/
 *.spec
+
+# Carpeta de datos de otra empresa (no subir)
+Biochem/
+empresa.json

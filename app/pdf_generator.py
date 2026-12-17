@@ -23,6 +23,10 @@ def generar_pdf_cotizacion(cotizacion: Cotizacion, ruta_destino: str) -> None:
     que ya trae cargados cliente e items.producto.
     ruta_destino: ruta completa del archivo .pdf a generar.
     """
+    if marca.MODELO_COTIZACION == "proforma_usd":
+        from .pdf_proforma import generar_pdf_proforma_usd
+        generar_pdf_proforma_usd(cotizacion, ruta_destino)
+        return
     doc = SimpleDocTemplate(
         ruta_destino, pagesize=A4,
         topMargin=2 * cm, bottomMargin=2 * cm,
